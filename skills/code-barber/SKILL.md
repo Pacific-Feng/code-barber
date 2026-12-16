@@ -32,6 +32,7 @@ Find candidates; for a large repo use the project's tools or a systematic search
 - Rewrites that change semantics: `for` → `map`/`reduce`, `||` → `??`, loose vs strict equality, newer syntax raising the minimum runtime, regex vs loop on Unicode, shell quoting and exit codes, CSS rule order and shorthands, UI component identity (state kept or reset), static i18n keys made dynamic. Per-language list: `references/candidates.md`.
 - A shared helper placed in a folder loaded by name becomes a new reachable name; put it elsewhere.
 - Copies that differ only in a security check: merging them onto the weaker copy opens a hole.
+- Names: adding one is not a behavior change; removing or renaming one other code can import is. An import your change leaves unused goes, unless the module re-exports it (`__all__`, an index file, documented API).
 
 Comments cost tokens too: delete ones that only restate the code and commented-out code, in their own batch. Keep ones that explain *why* (business rules, deliberate quirks, workarounds, security reasons): without them the next reader "fixes" the quirk. A comment that looks stale stays unless the code provably contradicts it; flag it in Findings. Never touch text that does something: docstrings read at runtime, lint and type directives, docblock types and annotations, shebangs, license headers, bundler or framework magic comments.
 
