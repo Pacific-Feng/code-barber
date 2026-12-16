@@ -1,0 +1,10 @@
+[
+  { "id": 1, "country": "us", "currency": "usd", "amount": 120.5, "status": "paid" },
+  { "id": 2, "country": "DE", "currency": "EUR", "amount": "80", "status": "paid" },
+  { "id": 3, "country": "de", "currency": "EUR", "amount": 15, "status": "refunded" },
+  { "id": 4, "currency": "GBP", "amount": 42.42, "status": "paid" },
+  { "id": 5, "country": "JP", "currency": "JPY", "amount": 15000, "status": "paid" },
+  { "id": 6, "country": "BR", "currency": "BRL", "amount": 99, "status": "paid" },
+  { "id": 7, "country": "US", "currency": "USD", "amount": "n/a", "status": "paid" },
+  { "id": 8, "country": "US", "currency": "USD", "amount": 10 }
+]

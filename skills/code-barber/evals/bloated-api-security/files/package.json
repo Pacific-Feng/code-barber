@@ -1,0 +1,10 @@
+{
+  "name": "tiny-api",
+  "version": "3.0.0",
+  "description": "Internal admin API for users, orders, products, invoices and refunds",
+  "main": "src/router.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

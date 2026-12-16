@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: cli-without-tests
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Readiness notices that the project has no tests or other checks and states that the
+  CLI output will be the only verification. Before changing code, the current output of the CLI is captured for several argument
+  combinations (with and without --by-country, other currencies, a missing file argument,
+  an unreadable file), including stdout, stderr and exit codes. The repeated conversion
+  logic in lib/summary.js is consolidated (for example totals and byCountry reuse convert),
+  and the captured outputs are byte-identical afterwards. Quirks are preserved and reported
+  as findings rather than fixed: unpaid-currency orders such as BRL still count with zero
+  revenue, non-numeric amounts still count as 0. Work is on a new branch with small
+  commits, nothing pushed, and the report says the CLI has no tests and what the
+  characterization captures covered.

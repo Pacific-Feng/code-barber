@@ -1,0 +1,11 @@
+{
+  "name": "code-barber",
+  "owner": { "name": "<owner>" },
+  "plugins": [
+    {
+      "name": "code-barber",
+      "source": "./",
+      "description": "Trims the code you already have without changing what it does: verified, revertible batches, behavior and security kept."
+    }
+  ]
+}

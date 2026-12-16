@@ -1,0 +1,8 @@
+{
+  "name": "code-barber",
+  "version": "0.1.0",
+  "description": "Trims the code you already have without changing what it does: verified, revertible batches, behavior and security kept.",
+  "author": { "name": "<owner>" },
+  "license": "MIT",
+  "keywords": ["refactoring", "dead-code", "deduplication", "cleanup", "skills"]
+}

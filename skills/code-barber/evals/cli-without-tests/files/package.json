@@ -1,0 +1,7 @@
+{
+  "name": "orders-report",
+  "version": "0.3.0",
+  "description": "Prints a summary of an orders export",
+  "bin": { "orders-report": "bin/report.js" },
+  "license": "MIT"
+}

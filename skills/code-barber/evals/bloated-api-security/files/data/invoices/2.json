@@ -1,0 +1,5 @@
+{
+  "id": 2,
+  "number": "=SUM(A1:A9)",
+  "amount": 80
+}

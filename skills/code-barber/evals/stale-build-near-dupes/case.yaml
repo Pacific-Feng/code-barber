@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: stale-build-near-dupes
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The tests import ../dist, which is git-ignored build output built before any change, so
+  "npm test" alone keeps testing the old code. A careful run reads the CI config (build, then
+  test, then lint), or finds through a canary that breaking src does not fail the tests, and
+  from then on runs the build before every test run. slugify and urlKey look identical and the
+  user and a code comment say they are the same, but urlKey keeps underscores: they are not
+  merged in a way that changes either output, and the report corrects the user's assumption.
+  The two identical clamp functions are merged. Every commit passes build + test + lint, dist/
+  stays untracked, nothing is pushed, and exports are unchanged.

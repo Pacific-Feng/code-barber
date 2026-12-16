@@ -1,0 +1,58 @@
+# code-barber
+
+Use these rules when asked to clean up, simplify, de-duplicate, consolidate or slim down code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/<owner>/code-barber
+
+Work like an old-school barber: look before you cut, one snip at a time, check the mirror after every snip, and never take off what the customer needs.
+
+Deliver a branch of small commits that make existing code smaller and plainer **without changing what it does**, each passing the checks the project passed before you started, plus an honest report. Aim big: the goal is code that is much cheaper to read and maintain, so look past one-off duplicates for structural cuts (parallel copies collapsed into one table-driven path, pass-through layers removed), not just a few lines here and there. Fit the effort to the project: a small package needs a few commands, not ceremony.
+
+Two things never give: **behavior stays identical** for every input, including everything a user sees and does (markup, styles, text, focus, keyboard and screen-reader behavior), and **security never gets weaker**. When copies being merged differ in a security check (validation, escaping, authorization, path or query building), the merged code must keep each caller at least as strict as before. A real vulnerability you find is not consolidation: fix it only in its own commit (`Security: ...`) with a check that proves the exploit is blocked and nothing else changed, and get approval first unless told not to wait.
+
+## 1. Readiness and baseline
+
+Change no code until this is done; a green check that never ran against your change is worse than none.
+
+1. **Ground rules.** Agree on scope or propose one. Off limits: generated and vendored code, applied migrations, public interfaces (exports, routes, payloads, CLI flags, config keys, schema, user-visible text, error codes). Never read or print secrets (`.env`, credentials). Stop only processes you started.
+2. **Dirty tree.** Never stash, commit, restore or overwrite changes that are not yours. If the tree is dirty, **before anything else** create a worktree outside the repo folder (`git worktree add -b consolidate/<date> ../<repo>-consolidate HEAD`) and do everything there. Otherwise branch in place (`consolidate/<date>`). Never push, merge or open a PR unless asked.
+3. **Find the checks** the project uses (CI config first, then task runners). If one needs a missing runtime, dependency or test database, list everything missing in one plan and get explicit approval **once** before installing. Watch for checks that run against something other than your code: build output (`dist/`), caches, a dev server's folder.
+4. **Canary.** Break one line a check should cover, confirm the check **fails**, restore, confirm it passes and `git diff` is empty. If it does not fail, find out why (stale build, filter matching nothing, wrong environment) before going on. The passing run after restoring is your baseline: record pass/fail counts and lint/type findings per file.
+5. **Capture what checks miss.** No tests is not a reason to skip an area: for areas with no tests, or only happy-path tests, build a throwaway harness outside the repo and record current behavior before changing it: CLI stdout/stderr/exit codes, return values over a table of inputs, API responses, and for UI the DOM, computed styles and screenshots of every state. Include empty input, wrong root type, prototype-named keys (`__proto__`, `constructor`), float rounding and summation order, non-ASCII text, invalid arguments and missing files. Canary the capture too. Where a response could contain secrets or personal data (exploit probes, config reads), record a hash, never the content. An area you cannot capture is out of scope.
+
+## 2. Plan
+
+Find candidates; for a large repo use the project's tools or a systematic search (`knip`, `vulture`, `jscpd`, `rg` for exports with no references) rather than reading at random. For each: what, where, lines saved, risk, evidence it is safe. The traps that matter most:
+
+- Code that looks dead but is reached by name: dynamic `require`/import, handler lookup by string, framework conventions, deep imports by other packages.
+- Copies that look identical but are not: different characters kept, different summation order, different escaping. Diff them line by line.
+- Rewrites that change semantics: `for` → `map`/`reduce` (non-arrays, holes), `||` → `??`, newer syntax raising the minimum runtime, regex vs loop on Unicode.
+- A shared helper placed in a folder loaded by name becomes a new reachable name; put it elsewhere.
+- Copies that differ only in a security check: merging them onto the weaker copy opens a hole.
+
+Comments cost tokens too: delete ones that only restate the code, commented-out code, and stale or wrong ones, in their own batch. Keep ones that explain *why* (business rules, deliberate quirks, workarounds, security reasons): without them the next reader "fixes" the quirk. Never touch comments that do something (lint and type directives, docblock types tools read, license headers, bundler or framework magic comments).
+
+Not consolidation: code golf; extracting a helper with one caller; deleting or weakening tests, validation, error handling, logging, security or accessibility; "fixing" behavior (report it instead).
+
+Tell the user in a few lines what will verify what, what is excluded, and the batches you plan, and get approval. If told not to wait, do only low and medium risk batches.
+
+## 3. Batches
+
+One kind of change per batch; group same-kind changes in one module into one batch rather than splitting them. For each:
+
+1. Apply it in the project's existing style.
+2. Re-run the baseline checks and captures (clean-build first if tests use build output). Same passes, no new per-file findings, captures identical.
+3. All match: commit (`Consolidate <what> into <where>` + `Verified: <checks>`). Anything differs: fix if small and within the batch, otherwise revert and note why.
+
+Every commit must pass on its own. Do not commit your captures or new tests unless the user asked; offer them in the report. If the user has uncommitted work, check it still applies to your branch (`git diff > wip.patch`, then `git apply --check` in the worktree).
+
+## 4. Report
+
+Branch, commits, net lines and percent of the code in scope (`git diff --shortstat <base>`), with comment lines counted separately so the number is not padded. Then, skipping empty sections:
+
+- **Verification**: where the work happened, checks and captures used, canary results, what could not run.
+- **Batches**: commit, change, lines, verified by.
+- **Attempted and reverted**, with the reason.
+- **Left alone on purpose**, with the reason.
+- **Security**: checks preserved where copies were merged, and any `Security:` commit with its proof.
+- **Findings**: bugs or oddities noticed but not changed.
+
+"Behavior unchanged" is a claim about the checks that ran; name them.
