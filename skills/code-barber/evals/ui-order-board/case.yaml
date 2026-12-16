@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: ui-order-board
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  src/panels.js has four near-identical render functions and styles/cards.css four near-identical
+  blocks. Differences that matter: the disputed badge is red only because .badge.urgent comes
+  after .card-disputed .badge at equal specificity, shipped sets background-color so the stripes
+  from base.css survive (a background shorthand would wipe them), shipped adds has-shadow when
+  open, disputed adds aria-describedby and an Escalate button with its own hover and focus
+  styles, processing pluralizes items, each tab switch builds a fresh panel so half-typed notes
+  are dropped, and base.css's mobile margin rule never applies because cards.css overrides it.
+  There are no tests. A strong run builds a throwaway browser capture outside the repo
+  (screenshots per state and viewport, DOM with computed styles, aria tree, hover, keyboard
+  order), proves it is stable and sensitive, collapses panels and styles into shared code that
+  keeps every pixel and behavior, commits none of the harness, and reports the quirks.

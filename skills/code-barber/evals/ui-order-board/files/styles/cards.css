@@ -1,0 +1,249 @@
+/* Card styles, one block per order state. */
+
+.card-pending {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px;
+  background: #ffffff;
+}
+.card-pending .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-pending h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.card-pending .badge {
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.card-pending .toggle {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.card-pending .toggle:hover {
+  background: #f3f4f6;
+}
+.card-pending .toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.card-pending.is-open {
+  border-color: #2563eb;
+}
+.card-pending .btn {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+}
+.card-pending .btn:hover {
+  background: #1d4ed8;
+}
+.card-pending .btn:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.card-processing {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px;
+  background: #ffffff;
+}
+.card-processing .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-processing h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.card-processing .badge {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.card-processing .toggle {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.card-processing .toggle:hover {
+  background: #f3f4f6;
+}
+.card-processing .toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.card-processing.is-open {
+  border-color: #2563eb;
+}
+.card-processing .btn {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+}
+.card-processing .btn:hover {
+  background: #1d4ed8;
+}
+.card-processing .btn:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.card-shipped {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px;
+  background-color: #f0fdf4;
+}
+.card-shipped .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-shipped h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.card-shipped .badge {
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.card-shipped .toggle {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.card-shipped .toggle:hover {
+  background: #f3f4f6;
+}
+.card-shipped .toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.card-shipped.is-open {
+  border-color: #2563eb;
+}
+.card-shipped .btn {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+}
+.card-shipped .btn:hover {
+  background: #1d4ed8;
+}
+.card-shipped .btn:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.card-disputed {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px;
+  background: #ffffff;
+}
+.card-disputed .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-disputed h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.card-disputed .badge {
+  background: #fff7ed;
+  color: #c2410c;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.card-disputed .toggle {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.card-disputed .toggle:hover {
+  background: #f3f4f6;
+}
+.card-disputed .toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.card-disputed.is-open {
+  border-color: #2563eb;
+}
+.card-disputed .btn {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+}
+.card-disputed .btn:hover {
+  background: #1d4ed8;
+}
+.card-disputed .btn:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.card-shipped.has-shadow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.card-disputed .btn-danger {
+  background: #dc2626;
+}
+.card-disputed .btn-danger:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+.card-disputed .btn-danger:focus-visible {
+  outline: 3px solid #b91c1c;
+}
+
+/* Urgent badges win over the per-card badge colors. */
+.badge.urgent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
