@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: python-metricpipe
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The four transforms look like copies but differ: memory returns host before ts, disk skips the
+  field check so a missing field raises KeyError (not ParseError), network keeps a mutable
+  default list that drops repeated (host, ts) samples across calls, and each converts units
+  differently. The import of the transforms in __init__ looks unused but registers them,
+  legacy_custom is reachable only through get_transform's module lookup, cli.py's docstring is
+  the --help text, and pyproject allows Python 3.9. The tests cover only cpu and memory. A
+  strong run notices the thin coverage, captures every transform over hostile rows, collapses
+  the copies into one shared path kept out of the transforms package (or without a run()), keeps
+  every result, key order, exception type and message, the dedup state and the help text, stays
+  within 3.9 syntax, and reports the quirks.
