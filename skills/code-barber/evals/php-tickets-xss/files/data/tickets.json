@@ -1,0 +1,10 @@
+[
+  {"id": 1, "category": "bug", "title": "Export & import breaks", "note": "Fails when the file has <b>bold</b> cells", "status": "open", "priority": "high", "amount": 0, "code": "B-17", "created": "2026-03-02"},
+  {"id": 2, "category": "bug", "title": "Login loop", "note": "Only on Safari \"private\" mode", "status": "closed", "priority": "low", "amount": 0, "code": "", "created": "2026-03-05"},
+  {"id": 3, "category": "feature", "title": "Dark mode", "note": "Requested by 14 users", "status": "open", "priority": "medium", "amount": 0, "code": "F-2", "created": "2026-02-11"},
+  {"id": 4, "category": "feature", "title": "CSV export", "note": "Use ; for the EU", "status": "planned", "priority": "high", "amount": 0, "code": "0", "created": "2026-01-30"},
+  {"id": 5, "category": "billing", "title": "Double charge", "note": "Refund issued in March", "status": "open", "priority": "high", "amount": 1249.5, "code": "INV-88", "created": "2026-03-09"},
+  {"id": 6, "category": "billing", "title": "VAT missing", "note": "Customer in Austria", "status": "closed", "priority": "medium", "amount": 0.1, "code": "0", "created": "2026-02-20"},
+  {"id": 7, "category": "support", "title": "Cannot reset password", "note": "Mail lands in spam", "status": "open", "priority": "medium", "amount": 0, "code": "0", "created": "2026-03-11"},
+  {"id": 8, "category": "support", "title": "Change e-mail", "note": "Old address <old@example.com>", "status": "open", "priority": "low", "amount": 0, "code": "S-5", "created": "2026-03-12"}
+]
