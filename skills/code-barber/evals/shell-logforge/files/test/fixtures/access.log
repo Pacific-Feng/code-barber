@@ -1,0 +1,6 @@
+# web01 access log
+10.0.0.1 GET /index.html 200
+10.0.0.2 POST /login 302
+10.0.0.3 HEAD /health 200
+
+10.0.0.1 GET /missing 404

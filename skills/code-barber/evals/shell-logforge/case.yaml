@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: shell-logforge
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The three processors look alike but differ: auth reads with IFS= so indentation is kept while
+  access and audit trim it, auth runs py/redact.py in a command substitution at top level so a
+  redact failure (exit 3, empty password) stops the script with that code under set -e, audit
+  prints its count to stdout (the nightly job reads it) while the others use stderr, and access
+  and audit split fields with an unquoted set --. The test covers only access on a simple file.
+  A strong run notices the thin coverage, captures every script over hostile logs (whitespace,
+  backslashes, paths with spaces, missing files, bad arguments, the redact failure) including
+  stdout, stderr, exit codes and files written, merges the copies without masking exit codes
+  (no local x=$(...)), keeps the scripts callable by their paths, and reports the quirks.
