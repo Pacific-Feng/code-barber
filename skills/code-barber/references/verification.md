@@ -50,3 +50,7 @@ To compare a file against its pre-change version without leaving your branch, li
 - **Flaky tests.** If a test fails in the baseline only sometimes, run the baseline twice and mark it flaky. Then a failure in that test after a batch needs a re-run before it counts.
 - **Slow suites.** Run the fast, targeted checks after each batch and the full suite after every batch if it takes minutes, or after every few batches if it takes much longer. In the second case, if the full run fails, bisect the batches since the last full run.
 - **Snapshot tests.** A consolidation that changes rendered output will fail snapshot tests; that is the point. Do not update snapshots to make a batch pass. A changed snapshot means behavior changed.
+
+## Worktrees and copies that still run the original
+
+A worktree or copy can pass every check while testing the original checkout: a symlinked or junctioned `vendor/` or `node_modules/` whose autoloader resolves paths through the link (Composer, some bundlers), a global install, or a path baked into config. The canary catches it: break a line in the copy and the check must fail. If it does not, give the copy its own dependency folder (copy or reinstall) before going on.
