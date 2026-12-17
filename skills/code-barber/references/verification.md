@@ -54,3 +54,7 @@ To compare a file against its pre-change version without leaving your branch, li
 ## Worktrees and copies that still run the original
 
 A worktree or copy can pass every check while testing the original checkout: a symlinked or junctioned `vendor/` or `node_modules/` whose autoloader resolves paths through the link (Composer, some bundlers), a global install, or a path baked into config. The canary catches it: break a line in the copy and the check must fail. If it does not, give the copy its own dependency folder (copy or reinstall) before going on.
+
+## Parallel worktrees
+
+Worktrees running checks at the same time must not share state: give each its own test database (a distinct database name passed to the test process, never a database holding real data), its own build output and its own ports. Suites that drop and recreate tables will otherwise break each other at random. If that isolation is expensive (a large dependency copy per worktree, a database server per run), work the zones one after another in a single worktree instead.

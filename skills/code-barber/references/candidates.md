@@ -50,19 +50,7 @@ Each kind below lists how to find it, how to confirm it, and the traps. Ranked r
 
 **Traps:** values duplicated across a client and a server, or across services, may be duplicated because they deploy separately. Consolidating them may create a coupling the user does not want.
 
-## Language traps
-
-Ways a "same" rewrite changes behavior, by language. Check the ones that apply before merging copies.
-
-| Language | Traps |
-|----------|-------|
-| JavaScript / TypeScript | `||` vs `??`, `for` vs `map` on holes and non-arrays, `==`, prototype keys, `toLocaleString` and `Intl` rounding, `this` binding when a method becomes a function |
-| Python | imports kept for their side effects (decorator registration), `__all__`, entry points, `getattr`/`importlib` lookups, exception types callers catch, dict key order in output, mutable default arguments callers rely on, `__doc__` read by argparse or click |
-| PHP | magic methods (`__call`, `__get`), variable variables, string callables, `include` sharing the caller's local variables and resolving paths against the working directory, `==` vs `===`, `empty("0")`, a copy missing `htmlspecialchars` |
-| Shell / Make | `local x=$(cmd)` and `||` hiding exit codes from `set -e`, unquoted expansions, `cmd | while read` losing variables to a subshell, `IFS= read -r`, stdout vs stderr, meaningful exit codes, Make `=` vs `:=`, tabs |
-| CSS | merged selectors changing specificity, moved rules changing cascade order, shorthands resetting longhands (`background`), `:hover`/`:focus-visible` rules only some copies had |
-| UI components | a merged component keeping state that separate components reset (React `key`, component type), conditional class names, aria attributes only one copy had, live regions that must exist before they announce |
-| i18n | static keys made dynamic (extractors drop them), sentences split into fragments (word order differs by locale) |
+Language-specific ways a "same" rewrite changes behavior: `traps.md`.
 
 ## Usually out of bounds
 

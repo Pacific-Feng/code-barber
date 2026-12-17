@@ -15,6 +15,10 @@ Capture at the closest boundary that covers the code you will change:
 | Database-facing code | The rows written (or the SQL issued) for representative calls, against a disposable test database |
 | Build output | The bundle or artifact listing, or a hash of output files that should not change |
 
+## Edge inputs to include
+
+Empty and null input, `"0"`, wrong root types, names special to the language (`__proto__`, `constructor`), float rounding and summation order, non-ASCII text, paths with spaces, invalid arguments, missing files, failing subcommands and every error path. For UI also hover, focus, keyboard order and the accessibility tree.
+
 ## Making captures comparable
 
 - **Remove nondeterminism first**: freeze time, seed random generators, sort unordered collections, strip generated ids, hashes of build artifacts and timestamps. Otherwise every comparison fails and the captures get ignored.
