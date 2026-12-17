@@ -1,6 +1,6 @@
 # Setting up local verification
 
-Use this when readiness finds checks that would run "after setup". Put everything that is missing into a single plan, show it to the user, and install nothing until they approve it. Installing software changes their machine, which they did not necessarily agree to when they asked for a refactor. Ask once for the whole plan, not once per item; come back only if something outside the approved plan turns out to be needed.
+Use this when the baseline step finds checks that would run "after setup". Put everything that is missing into a single plan, show it to the user, and install nothing until they approve it. Installing software changes their machine, which they did not necessarily agree to when they asked for a refactor. Ask once for the whole plan, not once per item; come back only if something outside the approved plan turns out to be needed.
 
 ## 1. Write the plan
 
