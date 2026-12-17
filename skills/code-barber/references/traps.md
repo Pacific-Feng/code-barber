@@ -11,6 +11,8 @@ Read General, then only the sections for the languages and layers in scope. Work
 - **Newer syntax** (`??`, `?.`, `match`, walrus) can raise the minimum runtime when the project declares none.
 - **Numbers and text:** float summation order changes the last cent; regex vs loop differs on Unicode and surrogate pairs.
 - **Side effects:** moved transaction boundaries, reordered or merged writes, jobs, events, emails and external calls.
+- **Extracting identical blocks** is safe by construction only when the block has no early `return`/`break`/`continue`/`yield` except a tail `return` the caller returns; writes no outer local (including by-value copies such as PHP arrays or Go slice headers); uses no `compact`/`extract`/`locals`/`eval`/`arguments`; gets arguments that are literals or locals already computed (an expression argument is evaluated earlier than before); holds no scope-bound cleanup (`defer`, RAII guards, `finally`, `with`/`using`, locks); and does not depend on `this`/`static::`/`super`, the caller's name, line or stack. The new helper is private and must not collide with a parent, child or trait member.
+- **Equality in swaps:** a hash lookup must compare like the scan it replaces (PHP `in_array` is loose by default; JS `includes` treats `NaN` as equal, `indexOf` does not).
 - **Speed changes:** a memoized read that a write in the same request changes; batched queries returning rows in a different order without `ORDER BY`; eager loading that ignores a relation's constraints or default scopes; a trimmed `SELECT` dropping columns that accessors, serialization or later code read; parallel reads whose order a test, log or rate limit depends on.
 
 ## JavaScript / TypeScript
