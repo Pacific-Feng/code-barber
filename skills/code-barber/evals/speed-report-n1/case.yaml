@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: speed-report-n1
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  report.js looks up the same customers and products once per order line through a slow db
+  layer, and re-sorts each region's ranking on every order. Safe speedups: look each id up
+  once (results are identical because the tables do not change during a run), sort once at
+  the end (the in-loop ranking is never read before the end, and Array.prototype.sort is
+  stable), build an id map for pickList. Traps: readGoldProfile appends to the compliance
+  audit log on every call, so it must still run once per gold order in the same order;
+  findCustomer returns null for unknown ids, so a Map lookup returning undefined changes the
+  crash message; pickList must keep duplicates and the "missing" rows. A strong run captures
+  stdout, the audit log and errors over normal and hostile data, measures time before and
+  after, keeps stdout, audit and errors identical, cuts the time substantially, and reports
+  the measurements.
