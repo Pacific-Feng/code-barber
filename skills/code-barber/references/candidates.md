@@ -36,7 +36,7 @@ Each kind below lists how to find it, how to confirm it, and the traps. Ranked r
 
 ## 5. Verbose constructs
 
-**Find:** manual loops that build what a `map`/`filter`/comprehension expresses directly, repeated null checks the language can express with optional chaining, `if (x) return true; else return false;`, state that can be derived instead of stored and synchronized, redundant type annotations where inference is the house style, re-declared defaults equal to the library defaults.
+**Find:** manual loops that build what a `map`/`filter`/comprehension expresses directly, repeated null checks the language can express with optional chaining, `if (x) return true; else return false;`, state that can be derived instead of stored and synchronized (for UI state, see section 7 and the UI section of `traps.md`), redundant type annotations where inference is the house style, re-declared defaults equal to the library defaults.
 
 **Confirm:** behavior on empty, null, and error inputs stays the same; evaluation order and short-circuiting stay the same when they matter (side effects, exceptions).
 
@@ -49,6 +49,23 @@ Each kind below lists how to find it, how to confirm it, and the traps. Ranked r
 **Confirm:** every place really means the same thing (a 30-second timeout in two places may be two independent decisions).
 
 **Traps:** values duplicated across a client and a server, or across services, may be duplicated because they deploy separately. Consolidating them may create a coupling the user does not want.
+
+## 7. Frontend and UI performance (when UI code is in scope)
+
+**Fix** (rendered output, side effects and every painted state stay identical; measure before and after and keep only real wins; check the UI section of `traps.md` first):
+
+- Independent data reads made one after another, run in parallel, only when loading states, render order, error handling and cancellation stay the same, including a failed first read that used to stop the second.
+- Repeated render work: O(n²) lookups or multi-pass chains over render data; pure derived values recomputed on unchanged inputs, memoized per component instance or request (never a module-level cache shared across server-rendered requests), keyed on inputs nothing mutates in place.
+- State mirrored from inputs (props, parent state) by an effect, lifecycle hook or watcher, derived during render instead, only when nothing else writes that state, the derivation is pure and safe during server rendering, and no painted frame, transition, focus or live-region announcement changes.
+- Updates caused by object or function values recreated on every update and passed to children that skip equal inputs, or shared through a broad context, provider or store.
+- Layout thrashing: geometry reads interleaved with style writes in a loop, batched as reads then writes, only when no write affects a later read and no read deliberately forces a reflow.
+
+**Report under Findings only** (they change the DOM, network timing, data freshness or visual transitions):
+
+- Missing reserved sizes, skeletons or loading boundaries that cause pop-in or layout shift.
+- Long lists without virtualization or pagination; heavy main-thread work that needs a worker, debouncing, throttling or deferred updates; missing visual transitions.
+- Missing code splitting or lazy loading (routes, heavy widgets, images, fonts); client-side caching, request deduplication or optimistic updates.
+- Any fix above skipped because it would change an intermediate state or loading order.
 
 Language-specific ways a "same" rewrite changes behavior: `traps.md`.
 

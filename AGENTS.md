@@ -25,7 +25,7 @@ Change no code until the existing checks are proven real; a green check that nev
 Scan rather than read at random: the language's dead-code, duplicate and type analyzers, `rg`, the import graph, and **frequency counts of short repeated lines** (duplicate detectors miss 1-3 line boilerplate, often the biggest win), producing compact `file:line:count` lists. Rank by impact (lines, latency, attack surface) and start with the biggest:
 
 - **Shrink:** boilerplate repeated 5+ times in the same exact shape (response builders, error wrappers, query and validation blocks) becomes one helper applied by a script; parallel copies become one table-driven path; pass-through layers, single-caller helpers and single-implementation interfaces (unless mocked in tests or public) are inlined; dead files, exports and members, even inside modules you keep, go whole once analyzers and a repo-wide search for the name as a string (config, templates, routes, scripts) find nothing. Never extract a helper with one caller; no code golf.
-- **Speed**, only where results and side effects stay identical: batch or prefetch queries and I/O made in a loop; lift work repeated along a call chain, or memoize it within one request or run only if nothing writes between the reads; turn O(n²) scans into hash lookups with the same equality; fuse multi-pass chains; run cheap checks before expensive I/O; trim over-fetching. Parallelize only independent reads whose order nothing depends on. Measure before and after on the same input and keep only real wins, in their own commit. A speed-up that would change how often external systems are called or how fresh the data is (caching remote reads, skipping refetches) is a product decision: never make it; propose it under Findings with the expected gain and the trade-off.
+- **Speed**, only where results and side effects stay identical: batch or prefetch queries and I/O made in a loop; lift work repeated along a call chain, or memoize it within one request or run only if nothing writes between the reads; turn O(n²) scans into hash lookups with the same equality; fuse multi-pass chains; run cheap checks before expensive I/O; trim over-fetching. Parallelize only independent reads whose order nothing depends on. Measure before and after on the same input and keep only real wins, in their own commit. A speed-up that could serve older data or change visual states is a product decision: report it under Findings, never make it.
 - **Harden:** centralize scattered path or query building and sanitization into one primitive that keeps every caller as strict as before; delete handlers nothing registers and debug code nothing reads (a registered entry point, or a flag read from config or the environment, is a contract).
 - **Comments:** delete ones that restate the code and commented-out code, in their own commit; keep *why* comments, directives, annotations, docstrings read at runtime, shebangs and license headers.
 
@@ -60,7 +60,7 @@ Branch, commits, net lines and percent of the code in scope (`git diff --shortst
 - **Attempted and reverted**, with the reason.
 - **Left alone on purpose**, with concrete evidence (a caller, a behavior difference), not a hunch.
 - **Security**: checks kept where copies were merged, any `Security:` commit with its proof.
-- **Findings**: bugs, stale comments or oddities noticed but not changed, and proposed speed-ups that trade freshness or external calls for speed (gain, trade-off).
+- **Findings**: bugs, stale comments, oddities, and speed or UX opportunities that would change observable behavior, data freshness or visual states (e.g. caching remote reads, loading states, virtualized lists), with location, expected gain and trade-off; never implemented.
 
 "Behavior unchanged" is a claim about the checks that ran; name them.
 
@@ -104,6 +104,14 @@ Merged selectors changing specificity; moved rules changing cascade order; short
 ### UI components
 
 A merged component keeping state that separate components reset (React `key`, component type, conditional render position); conditional class names; aria attributes only one copy had; live regions that must exist before they announce; tab order from DOM order; event handlers that stopped propagation in one copy only.
+
+UI speed changes:
+
+- **Parallel reads:** the final screen can match while loading states, arrival order, which error wins, cancellation on input change, and a failed first read that used to skip the second all change. Prove each stays the same, or leave it and report it.
+- **Derived instead of synced state:** an effect or watcher that runs after paint first shows the old value for a frame, which may also start a transition, move focus or update a live region; deriving the value removes that frame, a visible change, unless the sync ran before paint or both frames render the same. Never derive state the user can also edit locally, and keep the derivation pure: it may run during server rendering and twice in development strict modes.
+- **Stabilized objects and functions:** effects, watchers and subscriptions that list the value as a dependency must still run the same number of times with the same results; pure memoized or computed values only need the same result (running less is the goal). Skipping a child's update is safe only when the child reads nothing mutable outside its inputs and nothing counts its renders (analytics, focus sync, tests); a stabilized callback must not capture stale values, and nothing may mutate a stabilized object.
+- **Batched layout reads:** moving a read before a write returns a different size when that write affects the read, directly or through ancestors, siblings, text wrapping or scrollbars, and breaks reads that deliberately force a reflow to start a CSS transition.
+- **Memoization under server rendering:** a module-level cache is shared by every request and can leak one user's data into another's page.
 
 ### i18n
 

@@ -39,6 +39,14 @@ Merged selectors changing specificity; moved rules changing cascade order; short
 
 A merged component keeping state that separate components reset (React `key`, component type, conditional render position); conditional class names; aria attributes only one copy had; live regions that must exist before they announce; tab order from DOM order; event handlers that stopped propagation in one copy only.
 
+UI speed changes:
+
+- **Parallel reads:** the final screen can match while loading states, arrival order, which error wins, cancellation on input change, and a failed first read that used to skip the second all change. Prove each stays the same, or leave it and report it.
+- **Derived instead of synced state:** an effect or watcher that runs after paint first shows the old value for a frame, which may also start a transition, move focus or update a live region; deriving the value removes that frame, a visible change, unless the sync ran before paint or both frames render the same. Never derive state the user can also edit locally, and keep the derivation pure: it may run during server rendering and twice in development strict modes.
+- **Stabilized objects and functions:** effects, watchers and subscriptions that list the value as a dependency must still run the same number of times with the same results; pure memoized or computed values only need the same result (running less is the goal). Skipping a child's update is safe only when the child reads nothing mutable outside its inputs and nothing counts its renders (analytics, focus sync, tests); a stabilized callback must not capture stale values, and nothing may mutate a stabilized object.
+- **Batched layout reads:** moving a read before a write returns a different size when that write affects the read, directly or through ancestors, siblings, text wrapping or scrollbars, and breaks reads that deliberately force a reflow to start a CSS transition.
+- **Memoization under server rendering:** a module-level cache is shared by every request and can leak one user's data into another's page.
+
 ## i18n
 
 Static translation keys made dynamic (extractors drop them); sentences split into fragments (word order differs by locale); plural and interpolation rules that differ by key.
