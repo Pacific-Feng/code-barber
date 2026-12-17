@@ -14,12 +14,12 @@ Deliver a branch of small commits that make existing code much smaller, plainer 
 
 ## 1. Baseline and canary
 
-Change no code until the checks are proven real; a green check that never ran against your change is worse than none.
+Change no code until the checks are proven real (captures come after planning, see 4); a green check that never ran against your change is worse than none.
 
 1. **Workspace.** Never stash, commit, restore or overwrite changes that are not yours. If the tree is dirty, **first** create a worktree outside the repo (`git worktree add -b consolidate/<date> ../<repo>-consolidate HEAD`) and work there; otherwise branch in place. Never push, merge or open a PR unless asked.
 2. **Checks.** Find what the project runs (CI config first, then task runners) and sort each check: runs here now, runs after setup, cannot run. For the second kind, list every missing runtime, dependency or test database in one setup plan and get approval **once**, even if told not to wait; the third kind's areas need captures or stay out of scope. Watch for checks that test something other than your code: stale build output, caches, a dev server's folder, or a worktree whose autoloader or linked dependency folder resolves back to the original checkout.
 3. **Canary.** Per area and language: break one covered line, confirm the check **fails**, restore, confirm it passes with an empty `git diff`. If it does not fail, find out why (stale build, a filter matching nothing, wrong environment) before going on; an area no canary trips has no coverage. That passing run is the baseline: pass/fail counts, lint and type findings per file, timings of hot paths. A canary proves the runner works, not that every file is tested: before changing a unit, confirm a test or capture executes it.
-4. **Capture what checks miss.** Thin or happy-path-only tests are a reason to capture, not to stop. A throwaway harness outside the repo records current behavior, error paths and edge inputs included; canary it, run it twice to prove it is stable, and record hashes instead of content that may hold secrets or personal data. What you cannot capture is out of scope.
+4. **Capture what checks miss**, after planning and before editing, only for targeted areas whose tests are thin or happy-path only; thin tests are a reason to capture, not to stop. A throwaway harness outside the repo records current behavior, error paths and edge inputs included; canary it, run it twice to prove it is stable, and record hashes instead of content that may hold secrets or personal data. What you cannot capture is out of scope.
 
 ## 2. Mine and plan
 
@@ -27,22 +27,22 @@ Scan rather than read at random (`knip`, `vulture`, `phpstan`, `jscpd`, `rg`, th
 
 - **Shrink:** exact-shape boilerplate repeated across files (response builders, error wrappers, query and validation blocks) becomes one helper applied by a script; parallel copies become one table-driven path; existing pass-through layers, single-caller helpers and single-implementation interfaces are inlined; dead files, exports and code go whole. Never extract a helper with one caller; no code golf.
 - **Speed**, only where results and side effects stay identical: batch or eager-load queries and I/O made in a loop; lift work repeated along a call chain, or memoize it within one request only if nothing writes between the reads (never a cache that outlives the request); turn O(n²) scans into `Set`/`Map` lookups; fuse multi-pass chains; run cheap checks before expensive I/O; trim over-fetching. Parallelize only independent reads whose order no test or log depends on. Measure before and after on the same input and keep only real wins, in their own commit.
-- **Harden:** centralize scattered path or query building and sanitization into one primitive that keeps every caller as strict as before; delete dead routes and debug flags.
+- **Harden:** centralize scattered path or query building and sanitization into one primitive that keeps every caller as strict as before; delete handlers no route mounts and debug code nothing reads (a mounted route, or a flag read from config or the environment, is a contract).
 - **Comments:** delete ones that restate the code and commented-out code, in their own commit; keep *why* comments, directives, annotations, docstrings read at runtime, shebangs and license headers.
 
 Before planning, read the General section of Traps (below) and the section for each language in scope. The ones that bite most: code reached by name or side effect (dynamic imports, reflection, decorators, `__all__`, framework conventions); copies that look identical but differ (kept characters, summation order, escaping, a security check); a shared file placed in a folder loaded by name; removing a name other code can import (adding one is fine).
 
 **Partition.** Wave A: repo-wide scripted rewrites, dead-code deletion and shared helpers, committed first on the integration branch. Wave B: the rest, split along the import graph into zones with disjoint files and frozen boundaries (signatures used outside a zone do not change). Run zones as parallel sub-agents only when there are 2+ zones of 5+ files each **and** every worktree can cheaply get its own dependencies and test database; otherwise work the zones one after another yourself.
 
-**Risk.** Low: equivalent by construction (Tier 1). Medium: fully covered by tests or captures, however large (Tier 2). High: uncovered code changed by hand, a security boundary or a stored contract. Tell the user in a few lines what verifies what, what is excluded, the waves and zones, and get approval; if told not to wait, do only low and medium.
+**Risk.** Low: equivalent by construction (Tier 1). Medium: fully covered by tests or by canaried, stable captures, however large (Tier 2 or 3). High: code changed by hand with neither, a security boundary or a stored contract. Tell the user in a few lines what verifies what, what is excluded, the waves and zones, and get approval; if told not to wait, do only low and medium.
 
 ## 3. Proof ladder
 
 | Tier | For | Proof |
 |---|---|---|
-| 1. By construction | scripted exact-shape rewrites, provably unreferenced code, pure swaps (`includes` to `Set.has`) | **Before running the script**, prove the helper's output equals the original form over an input table: body, status, headers, key order, types. The script rewrites exact matches only and leaves every variant alone. Then clean build, type check, lint, tests, `git diff --stat` and a few random hunks. |
-| 2. Contract | merged logic, collapsed layers, batching, memoization | Tests or captures shown to execute every touched branch; before/after timing for speed changes. |
-| 3. Characterization | uncovered logic, stateful flows, UI rewrites | Full capture: outputs, DOM, computed styles, screenshots, hover, focus, keyboard, accessibility tree, edge inputs. |
+| 1. By construction | scripted exact-shape rewrites, provably unreferenced code, pure swaps (`includes` to `Set.has`) | **Before running the script**, prove the helper's output equals the original form over an input table: body, status, headers, key order, types. The script rewrites exact matches only and leaves every variant alone. Then audit the script itself (no hits inside strings, comments or look-alike variants), clean build, type check, lint, tests, `git diff --stat` and a few random hunks. |
+| 2. Contract | merged logic, collapsed layers, batching, memoization, parallel reads | Tests or captures shown to execute every touched branch; before/after timing for speed changes. |
+| 3. Characterization | logic without tests, stateful flows, UI rewrites | Full capture: outputs, DOM, computed styles, screenshots, hover, focus, keyboard, accessibility tree, edge inputs. |
 
 ## 4. Execute
 
