@@ -10,7 +10,7 @@ let text = read('SKILL.md')
     .replace(/`references\/traps\.md`/g, 'Traps (below)')
     .replace(/`references\/parallel-zones\.md`/g, 'Parallel zones (below)')
     .replace(/ \([^()]*`references\/[a-z-]+\.md`\)/g, '')
-    .replace('# code-barber\n\n', '# code-barber\n\nUse these rules when asked to clean up, simplify, de-duplicate, consolidate, de-bloat or speed up code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/<owner>/code-barber\n\n');
+    .replace('# code-barber\n\n', '# code-barber\n\nUse these rules when asked to clean up, simplify, de-duplicate, consolidate, de-bloat or speed up code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/Pacific-Feng/code-barber\n\n');
 if (/references\//.test(text)) throw new Error('AGENTS.md would still point at references/; update this script');
 // Traps matter for every language and agents without skills cannot open references, so AGENTS.md carries them inline.
 const traps = read('references/traps.md').replace(/^# .*\n/, '## Traps\n').replace(/^## (?!Traps)/gm, '### ');

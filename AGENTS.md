@@ -1,6 +1,6 @@
 # code-barber
 
-Use these rules when asked to clean up, simplify, de-duplicate, consolidate, de-bloat or speed up code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/<owner>/code-barber
+Use these rules when asked to clean up, simplify, de-duplicate, consolidate, de-bloat or speed up code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/Pacific-Feng/code-barber
 
 Work like an optimizing compiler run by a strict barber: cut boldly, check the mirror after every cut, never take off what the customer needs.
 

@@ -97,7 +97,7 @@ You get a branch of small commits you can keep, cherry-pick or drop, and a repor
 **Claude Code**
 
 ```
-/plugin marketplace add <owner>/code-barber
+/plugin marketplace add Pacific-Feng/code-barber
 /plugin install code-barber@code-barber
 ```
 
