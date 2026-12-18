@@ -80,3 +80,7 @@
 - 2026-12-17（第四輪，經獨立審查測試與討論後定案）：主檔加上字數上限；Tier 1 納入有條件的區塊抽出，且不需要測試覆蓋；無法擷取的區域仍可做 Tier 1；沒有檢查的專案的處理方式；每個 commit 的檢查粒度；測試 DB 泛化為測試狀態。
 - 2026-12-17（使用者決定）：不允許自動做「減少重複的對外讀取」這類以新鮮度或一致性換效能的改動，只能在報告的 Findings 提案。起因是驗收 C 沒有做 production 的「Yahoo 只查缺少的報價」。
 - 2026-12-18（使用者核准，獨立審查兩輪複核為「可接受」）：Findings 規則通用化。凡是會改變可觀察行為、資料新鮮度或畫面狀態的提速或 UX 機會，例如快取遠端讀取、loading 狀態、長列表虛擬化，一律只報告、不實作，並附位置、預估效益與 trade-off。前端提速的「可修」清單放在 candidates.md 第 7 節，對應的陷阱放在 traps.md 的 UI 段，用詞保持框架中立。穩定物件時，帶副作用的 effect 和訂閱，執行次數與結果都要不變；純計算的 memo 和 computed 只要結果不變。主檔維持 70 行，字數從 1,812 降到 1,807。
+- 2026-12-19 v1.0.1（三方冷啟動對照後，使用者定案）：
+  - evals 從 `skills/code-barber/evals/` 搬到 repo 根目錄 `evals/code-barber/`，skill 目錄只留 SKILL.md 和 references/。起因：照 README 把 skill 複製進專案的 `.claude/skills/` 時，eval 範例的 JS 會被專案的 `eslint .` 掃到（57 個 error 汙染基準），還會帶進假的 `secrets.json`。
+  - traps.md General 補上「合併 helper 的放置位置」（從 v2 回移植並修訂）：純 helper 放進零 directive、只依賴標準庫與呼叫方既有純模組的專用模組；client-only 的 hook／DOM helper 放進專用模組，帶它自己需要的 directive（如 `'use client'`），只 import 該環境最小必要的框架／DOM API（如 react）與呼叫方既有純模組；不准為共用加 `'use server'`，也不准塞進帶框架 context、環境標記（`'use client'`、`'use server'`、`server-only`）、全域狀態或業務依賴的既有檔案；呼叫方不得多出間接依賴。起因：v1.0.0 冷啟動時把 stripEmoji 併進 i18n 模組，2026-12-18 的退化重演。
+  - plugin.json 升為 1.0.1。

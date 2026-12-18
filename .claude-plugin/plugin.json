@@ -1,6 +1,6 @@
 {
   "name": "code-barber",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Trims the code you already have without changing what it does: verified, revertible batches, behavior and security kept.",
   "author": { "name": "Pacific-Feng" },
   "license": "MIT",
