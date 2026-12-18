@@ -101,7 +101,7 @@ You get a branch of small commits you can keep, cherry-pick or drop, and a repor
 /plugin install code-barber@code-barber
 ```
 
-Or copy `skills/code-barber` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project).
+Or copy `skills/code-barber` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). The eval suite lives in `evals/code-barber/` and is not part of the installed skill.
 
 **Any other agent** (Codex, Cursor, Windsurf, Copilot, ...): copy [`AGENTS.md`](AGENTS.md) into your project.
 
