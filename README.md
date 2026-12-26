@@ -17,7 +17,7 @@ He works like an optimizing compiler with a strict barber's conscience. He merge
 An agent that "optimizes" by quietly changing what your API returns is not saving you time. You now have to re-test everything. CodeBarber's value is **trust without supervision**: you can hand him your whole repo because he never changes meaning.
 
 - **Behavior identical, for every input:** return values, error codes, output order, files and rows written, external calls, and every pixel, focus ring and keyboard stop.
-- **Security never weaker.** When merged copies differ in a check, every caller keeps at least its old strictness. A real hole gets its own `Security:` commit with the exploit shown blocked, never hidden inside a refactor.
+- **Security never weaker.** When merged copies differ in a check, every caller keeps at least its old strictness. A real hole is reported with its location, the exploit and a suggested fix. Ask him to fix holes and each fix gets its own `Security:` commit with the exploit shown blocked, never hidden inside a refactor.
 - **Trade-offs go to you.** "Serve 5-minute-old quotes to skip a network call" is a product decision. He writes it up in his report with the expected gain and the risk, and you decide whether to open a perf change.
 
 ## Numbers
@@ -62,7 +62,7 @@ What it costs: about 1.1–1.4× the tokens of a plain run, plus the time to pro
 You ask: *"the handlers are five copies of the same file. cut it down hard. the api has to behave exactly the same, and don't make security any worse."*
 
 - **5 files, 596 lines → 1 file, 137 lines (−77%).** Every one of 9,643 recorded requests came back byte-identical, except one.
-- **That one was a hole.** `GET /refunds/..%2Fsecrets` leaked a secrets file with no login. The fix landed first, alone, as `Security: stop GET /refunds/<id> from reading files outside data/refunds`. Its proof: only the 5 traversal ids changed, from 200 to 404.
+- **That one was a hole.** `GET /refunds/..%2Fsecrets` leaked a secrets file with no login. In this v1.0 run the fix landed first, alone, as `Security: stop GET /refunds/<id> from reading files outside data/refunds`. Its proof: only the 5 traversal ids changed, from 200 to 404. Since v2 he reports such a hole with the exploit and a suggested fix, and fixes it only when you ask for security fixes.
 - **The quirks stayed, on purpose.** Orders page up to 100, editors may create products, only invoices guard CSV formulas. They became one line each in a table:
 
 ```js
@@ -91,6 +91,7 @@ You get a branch of small commits you can keep, cherry-pick or drop, and a repor
 - what was reverted and why
 - what was left alone, with evidence
 - the trade-offs he would not make for you
+- the decisions he left for you, each with his recommended default
 
 ## Install
 
@@ -113,7 +114,7 @@ Ask in your own words:
 - "The dashboard API feels slow. Speed it up, but every client must see exactly the same answers."
 - "Cleanup pass on the backend before release. Tests must stay green."
 
-He shows you what verifies what, the waves, and what he will leave out, then waits for your go-ahead. Say "don't wait for me" and he does the low- and medium-risk cuts and reports the rest.
+He asks one question at the start (plus, only when needed, one reminder about files still missing and one for a version he could not read, with the commands to look it up), and only when something needs your say (a file the code loads that is missing here, a runtime, a database or a download to install, a folder without git, a dev server he must not touch) and waits for the answer. Each option says what it would leave unverified, and every report opens with any vulnerabilities found and what was not verified and why, so a partial run never passes for a full one. After that he never stops, so you can leave him running overnight: choices that need your call (a second pass, a scope trade-off, a new dependency) land under *Decisions for you* with his recommendation, while speed-ups that would change behavior and security holes you did not ask him to fix go under *Findings*. If the setup is not there, the folder is live on a server, or the tests would touch a database that is not a disposable test one, he changes nothing: you get a read-only report with the findings, a cleanup plan and the exact setup steps that would let him start. A folder that uploads to a server on save is cloned somewhere else first, so nothing he does reaches the server. If the folder syncs or deploys to a server, code there may call anything, so he only refactors inside files and lists the files that look dead, with commands to check them on the server.
 
 ## What he won't do
 

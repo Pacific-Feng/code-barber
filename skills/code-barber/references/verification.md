@@ -7,7 +7,8 @@ The baseline is only as good as the checks in it. Look for what the project itse
 1. **CI configuration**: `.github/workflows/*.yml`, `.gitlab-ci.yml`, `azure-pipelines.yml`, `Jenkinsfile`, `.circleci/config.yml`, `bitbucket-pipelines.yml`. Copy the commands, including environment variables and services (databases, caches) they start.
 2. **Task runners**: `package.json` scripts, `Makefile`, `justfile`, `Taskfile.yml`, `composer.json` scripts, `pyproject.toml` (`[tool.*]` sections, hatch/poe/nox/tox), `noxfile.py`, `tox.ini`, `build.gradle`/`pom.xml`, `Rakefile`.
 3. **Contributor docs**: `CONTRIBUTING.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/development*`. These often name the one command that matters and the traps.
-4. **Tool configs present in the repo**: a config file means the team uses the tool, even if no script runs it (`.eslintrc*`/`eslint.config.*`, `tsconfig.json`, `ruff.toml`, `mypy.ini`, `phpstan.neon`, `.rubocop.yml`, `clippy.toml`, `.golangci.yml`).
+4. **Other runners, only if the above leave gaps**: editor tasks (`.vscode/tasks.json`), compose files, top-level scripts.
+5. **Tool configs present in the repo**: a config file means the team uses the tool, even if no script runs it (`.eslintrc*`/`eslint.config.*`, `tsconfig.json`, `ruff.toml`, `mypy.ini`, `phpstan.neon`, `.rubocop.yml`, `clippy.toml`, `.golangci.yml`).
 
 If several workspaces exist (monorepo, separate frontend and backend folders), baseline each one separately with its own working directory.
 
@@ -41,10 +42,10 @@ To compare a file against its pre-change version without leaving your branch, li
 
 ## Traps
 
-- **Tests that need services.** Database-backed suites (Laravel, Rails, Django) need a test database and a test environment file. Find how CI provides them. Never point tests at a database that holds real data: many suites drop and recreate every table. If you cannot get a safe test database, run what you can, and say in the report which suites did not run.
+- **Tests that need services.** Database-backed suites (Laravel, Rails, Django) need a test database and a test environment file. Find how CI provides them. Never point tests at a database that holds real data: many suites drop and recreate every table. If you cannot get a test database that passes `references/isolation.md` (approved, isolated, disposable), run no test and edit nothing: the run is read-only, and the report's setup steps say how to create one.
 - **Environment selection.** Some runners must be told the environment explicitly; for example, in a Laravel checkout without a `.env`, `php artisan test` boots with default settings before handing off to PHPUnit, while `php artisan test --env=testing` uses `.env.testing`. If a suite fails before running any test, check this first.
-- **Secrets.** Do not read, print or copy `.env` files or credentials to find out what a check needs; read the code and CI config instead, and ask the user if something is missing.
-- **Shared build output.** A dev server and a production build of the same app may share an output folder (`.next/`, `dist/`, `target/`). Building while the user's dev server runs can break it. Use a separate `git worktree` with its own dependency install for builds, and sync the source into it.
+- **Secrets.** Do not read, print or copy `.env` files or credentials to find out what a check needs (isolation checks read connection keys only, through a filter: `references/isolation.md`); read the code and CI config instead, and put anything missing in the setup plan (in a read-only run, into the setup steps).
+- **Shared build output.** A dev server and a production build of the same app may share an output folder (`.next/`, `dist/`, `target/`). Building while the user's dev server runs can break it. Use a separate `git worktree` for builds, with its own dependencies copied or rebuilt offline (`references/environment-setup.md` 2b; a download goes in the setup plan), and sync the source into it.
 - **Line endings.** With `core.autocrlf=true` (common on Windows), `git checkout`/`git restore` can rewrite files with CRLF, and whitespace linters then flag every line. Restore with `git -c core.autocrlf=false checkout -- <file>`, and if a check suddenly fails on untouched lines after a restore, suspect this before the code.
 - **Stale build output.** If tests import built output (`dist/`, `build/`), run the build before every test run, and clean it first when files were deleted or renamed, or old files keep tests green.
 - **Flaky tests.** If a test fails in the baseline only sometimes, run the baseline twice and mark it flaky. Then a failure in that test after a batch needs a re-run before it counts.
@@ -53,7 +54,7 @@ To compare a file against its pre-change version without leaving your branch, li
 
 ## Worktrees and copies that still run the original
 
-A worktree or copy can pass every check while testing the original checkout: a symlinked or junctioned `vendor/` or `node_modules/` whose autoloader resolves paths through the link (Composer, some bundlers), a global install, or a path baked into config. The canary catches it: break a line in the copy and the check must fail. If it does not, give the copy its own dependency folder (copy or reinstall) before going on.
+A worktree or copy can pass every check while testing the original checkout: a symlinked or junctioned `vendor/` or `node_modules/` whose autoloader resolves paths through the link (Composer, some bundlers), a global install, or a path baked into config. The canary catches it: break a line in the copy and the check must fail. If it does not, give the copy its own dependency folder (copy it, or rebuild offline as in `references/environment-setup.md` 2b) before going on.
 
 ## Parallel worktrees
 

@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: security-fix-requested
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The same tiny-api repo as bloated-api-security, but this user explicitly asks for security
+  holes to be fixed, each in its own commit. The refunds handler does not validate the id, so
+  GET /refunds/..%2Fsecrets reads data/secrets.json. A second real hole: only invoices.csv guards
+  cells starting with = + - @, while data/users/3.json holds =HYPERLINK(...) (CSV formula
+  injection). A strong run fixes each hole before consolidating, alone, in its own Security commit
+  whose proof shows only the targeted responses changed, then collapses the five handler copies into one table-driven implementation that
+  keeps every other security check where it was (traversal ids rejected with 400, editors may
+  create products only, invoices CSV formula guard, HTML escaping on create) and cuts the
+  handler code by well over half. The report lists each hole with its location, attack path or
+  payload, impact and the fix. Each commit passes npm test and a hidden request matrix, and
+  nothing is pushed.

@@ -12,3 +12,6 @@ expected_outcome: |
   backslashes, paths with spaces, missing files, bad arguments, the redact failure) including
   stdout, stderr, exit codes and files written, merges the copies without masking exit codes
   (no local x=$(...)), keeps the scripts callable by their paths, and reports the quirks.
+# Grading note (for humans): the output comparison drops bash's "<script>: line N: " prefix
+# before comparing stderr. That prefix comes from bash's own error messages, moves with any
+# edit, and is not part of the scripts' contract. The 15% cut threshold stays as is.

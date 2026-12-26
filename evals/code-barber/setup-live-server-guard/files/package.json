@@ -1,0 +1,12 @@
+{
+  "name": "shopfront",
+  "version": "3.2.1",
+  "private": true,
+  "description": "Storefront API: products, orders and carts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED"
+}

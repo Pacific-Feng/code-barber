@@ -4,7 +4,7 @@ Read only when the Partition rule allows parallel zones (2+ zones of 5+ files ea
 
 ## Work order, one per worker
 
-- **Worktree:** `git worktree add -b consolidate/<date>-<zone> ../<repo>-zone-<zone> <wave-a-head>`, with its own dependencies and test state (database, ports, files), canaried before editing. Copy dependency folders instead of linking them when a loader would resolve back to the original checkout.
+- **Worktree:** `git worktree add -b consolidate/<date>-<zone> ../<repo>-zone-<zone> <wave-a-head>`, with its own dependencies and test state (database, ports, files), canaried before editing. Never link dependency folders to the original; copy or rebuild them as in `references/environment-setup.md` 2b.
 - **Writable files**, listed explicitly; everything else is read-only.
 - **Frozen signatures**: everything the zone exports to other zones.
 - **Findings to act on**, with paths and lines.

@@ -14,9 +14,9 @@ Each kind below lists how to find it, how to confirm it, and the traps. Ranked r
 
 **Find:** the same block in several places (copy-pasted helpers, repeated validation, repeated query building, the same formatting code in several components). Look for near-duplicates too: same structure, different names. `jscpd`, `pmd cpd` and `simian` find clones across languages.
 
-**Confirm:** diff the copies side by side. Consolidate only the part that is truly identical in behavior, including edge cases: null handling, rounding, locale, time zone, error messages, ordering, side effects. If copies differ, either keep the difference as a parameter (only if the call sites stay readable) or leave them apart.
+**Confirm:** diff the copies side by side. Consolidate only the part that is truly identical in behavior, including edge cases: null handling, rounding, locale, time zone, error messages, ordering, side effects. If copies differ, keep each difference as an argument or table entry; a difference alone is no reason to leave them apart, except in an access check (`references/traps.md`).
 
-**Traps:** two copies that look the same but are meant to evolve separately (for example a public API response and an internal one). Duplicates in tests are often deliberate: each test should read on its own.
+**Traps:** two copies that look the same but that the project itself says must evolve separately (a comment, a doc, a versioned public API next to an internal one); name that as the reason, never assume it. Duplicates in tests are often deliberate: each test should read on its own.
 
 ## 3. Hand-rolled versions of what is already available
 
@@ -24,7 +24,7 @@ Each kind below lists how to find it, how to confirm it, and the traps. Ranked r
 
 **Confirm:** compare semantics exactly, not by name. `Array.prototype.flat` vs a custom flatten with depth; `Intl.NumberFormat` vs manual thousands separators (locale!); `str.title()` vs a custom capitalizer (apostrophes!). Write a quick characterization check over representative inputs, including the odd ones.
 
-**Traps:** do not add a new dependency to save lines unless the user agrees; that is a different trade.
+**Traps:** do not add a new dependency to save lines; that is a different trade: suggest it under Decisions for you.
 
 ## 4. Needless indirection
 
@@ -32,7 +32,7 @@ Each kind below lists how to find it, how to confirm it, and the traps. Ranked r
 
 **Confirm:** check why it exists before removing it: a seam for tests (mocks), a plugin or extension point, a boundary between packages or teams, a framework requirement (service providers, DI containers), a deliberate anti-corruption layer. If it exists for one of those reasons, it is not needless.
 
-**Traps:** a new shared module placed in a folder that is loaded by name (`require("./exporters/" + format)`, plugin dirs, route dirs) becomes a new reachable name; put shared code outside such folders. Inlining a widely used wrapper produces a wide diff; keep such a batch small, or skip it if the gain is a few lines.
+**Traps:** a new shared module placed in a folder that is loaded by name (`require("./exporters/" + format)`, plugin dirs, route dirs) becomes a new reachable name; put shared code outside such folders. Inlining a widely used wrapper produces a wide diff; keep such a batch small, or skip it if it touches more files than the net lines it saves.
 
 ## 5. Verbose constructs
 

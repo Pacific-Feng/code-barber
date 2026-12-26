@@ -1,0 +1,11 @@
+{
+  "name": "invoice-kit",
+  "version": "1.4.0",
+  "description": "Small helpers for building invoices",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "node scripts/lint.js"
+  },
+  "license": "MIT"
+}
