@@ -6,16 +6,35 @@ Less code, less work at runtime.
 
 ![MIT license](https://img.shields.io/badge/license-MIT-555) ![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-555) ![Any agent via AGENTS.md](https://img.shields.io/badge/any_agent-AGENTS.md-555)
 
-A Claude Code skill for the code you already have: the repo that grew for a year, the feature shipped in a hurry, the helper three people copied from each other. It merges the copies, deletes what nothing calls and removes repeated queries and file reads. You get a local branch of small commits and a report that says what was checked and what was not.
+**On a real production app (Laravel, about 22k lines):**<br>
+**−445 lines of code · 6× faster dashboard API · 194 of 194 tests passing at every commit · no API behavior changes found.**<br>
+A plain agent told to keep everything "100% the same": +95 lines · 1.05× · 3 behavior changes.<br>
+<sub>v1.0, one run each, similar but not identical prompts. [Method and limits](benchmarks/2026-12-17-real-app.md), recorded under the old name, code-barber.</sub>
+
+**dryclean is for the code that's already there:** the repo that grew for a year, the feature shipped in a hurry, the helper three people copied from each other. If [Ponytail](https://github.com/DietrichGebert/ponytail) stops your agent from writing too much code, dryclean cleans up what already exists.
+
+In Claude Code:
 
 ```
 /plugin marketplace add Pacific-Feng/dryclean
 /plugin install dryclean@dryclean
 ```
 
-Then type `/dryclean`, or ask in your own words: *"This repo got bloated. Make it leaner without changing what it does."*
+Then type `/dryclean`, or just say: *"This repo got bloated. Make it leaner without changing what it does."*
 
-## What it does
+## Before / after
+
+One of the small test repos in [`evals/`](evals/dryclean/bloated-api-security): five API handlers that started as copies of each other.
+
+**6 files, 596 lines → 1 file, 147 lines (−75%).** 40,998 requests replayed against the old and new code, byte-identical answers.
+
+The copies were not quite the same, and that is where careless cleanups break things. Orders allow 100 rows per page and the others 50. Editors may create products and nothing else. Only invoices guard against spreadsheet formulas. dryclean kept every difference as an entry in one table.
+
+It also found two security holes, one of which let anyone read a secrets file without logging in. It reported both with a suggested fix and changed neither, because nobody had asked.
+
+## Why you can hand it the whole repo
+
+An agent that tidies your code and quietly changes what your API returns has not saved you time. Now you have to re-test everything.
 
 - **Checks the checks first.** It breaks one line on purpose and confirms that each test suite, build or type check fails. A check that stays green proves nothing and is not counted.
 - **Records behavior where tests are thin.** Status codes, output, errors and written files are captured before the first edit and compared after each commit that needs it.
@@ -27,7 +46,7 @@ If a runtime, a file or a database is missing, it asks one question at the start
 
 ## Numbers
 
-Four small apps written for this test (TypeScript, PHP, Python, Node), each with copy-paste, dead files, slow lists and known security holes. Same prompt, model (Claude Opus 5.5, medium effort), permissions and turn limit for both arms, two runs each. The only difference is the skill. All 8 plain runs are counted, whatever they produced.
+Four small test apps (TypeScript, PHP, Python, Node), two runs each, with and without the skill. Same prompt, model (Claude Opus 5.5, medium effort), permissions and turn limit.
 
 | 8 runs each | with dryclean | plain agent |
 |---|---|---|
@@ -38,10 +57,14 @@ Four small apps written for this test (TypeScript, PHP, Python, Node), each with
 | Cost, all runs together | $21.63 | **$18.73** |
 | Time, all runs together | 106 min | **85 min** |
 
-The behavior changes of the plain agent were mostly well-meant security fixes, and it said so in its reports. We looked for them by reading the delivered code at each of the 23 planted holes and comparing both reports. That is not a proof for every line. Both arms also made changes that only show when another program writes at the same moment or a run is cut off, such as saving an import once per file instead of once per row.
+With a short, casual prompt (TypeScript and PHP, 4 runs per side), the skill started by itself every time and removed **892 lines against 399**.
+
+**Where the plain agent wins:** it is cheaper, quicker, removed more on the Python app and left less work at runtime on average in all four. Every run is in the tables below.
 
 <details>
-<summary>Every run, including where the plain agent did better</summary>
+<summary>How we checked, and every run</summary>
+
+All 8 plain runs are counted, whatever they produced. Each app has copy-paste, dead files, slow lists and known security holes. The behavior changes of the plain agent were mostly well-meant security fixes, and it said so in its reports. We looked for them by reading the delivered code at each of the 23 planted holes and comparing both reports. That is not a proof for every line. Both arms also made changes that only show when another program writes at the same moment or a run is cut off, such as saving an import once per file instead of once per row.
 
 Lines of code removed, run 1 / run 2:
 
@@ -77,11 +100,9 @@ Compared with the original apps the runtime work drops a lot in most runs, but t
 | Remaining work, PHP (original 2,318) | 757 / 757 | **506 / 508** |
 | Cost | $10.30 | **$6.51** |
 
-</details>
-
 Results of one task vary by 20–35% from run to run, so small differences mean nothing.
 
-An earlier version was also tried on a production Laravel API: [method, figures and limits](benchmarks/2026-12-17-real-app.md) (recorded under the old name, code-barber).
+</details>
 
 ## Known limits
 
