@@ -1,6 +1,6 @@
 {
-  "name": "code-barber",
-  "version": "1.0.1",
+  "name": "dryclean",
+  "version": "2.0.0",
   "description": "Trims the code you already have without changing what it does: verified, revertible batches, behavior and security kept.",
   "author": { "name": "Pacific-Feng" },
   "license": "MIT",

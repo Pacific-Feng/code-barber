@@ -1,6 +1,6 @@
-# code-barber
+# dryclean
 
-Use these rules when asked to clean up, simplify, de-duplicate, consolidate, de-bloat or speed up code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/Pacific-Feng/code-barber
+Use these rules when asked to clean up, simplify, de-duplicate, consolidate, de-bloat or speed up code that already exists (a repo, package or folder, not just the current diff). Source: https://github.com/Pacific-Feng/dryclean
 
 Work like an optimizing compiler run by a strict barber: cut boldly, check the mirror after every cut, never take off what the customer needs.
 
@@ -162,7 +162,7 @@ In the read-only state:
     - where to work if the folder may be live or synced (a clone outside it);
     - which test target to create, by name (for example a local `<app>_test` database or a throwaway container) with its own credentials;
     - the test configuration to write, differing from the main one and never copied from a server;
-    - how to confirm both invariants hold; the commands to run; then run code-barber again;
+    - how to confirm both invariants hold; the commands to run; then run dryclean again;
   - Decisions for you.
 
 ### No git safety net

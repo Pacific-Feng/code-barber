@@ -1,9 +1,9 @@
 {
-  "name": "code-barber",
+  "name": "dryclean",
   "owner": { "name": "Pacific-Feng" },
   "plugins": [
     {
-      "name": "code-barber",
+      "name": "dryclean",
       "source": "./",
       "description": "Trims the code you already have without changing what it does: verified, revertible batches, behavior and security kept."
     }

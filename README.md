@@ -1,4 +1,4 @@
-# CodeBarber
+# dryclean
 
 _Cuts deep. Never changes what your code does._
 
@@ -8,13 +8,13 @@ _Cuts deep. Never changes what your code does._
 **−445 lines of code · 6× faster dashboard API · 194/194 tests at every commit · 0 behavior changes.**
 **A plain agent told to keep "100% the same": +95 lines · 1.05× · 3 API behaviors changed.** [Details](#numbers)
 
-[Ponytail](https://github.com/DietrichGebert/ponytail) stops your agent from writing too much code. **CodeBarber is for the code that's already there:** the repo that grew for a year, the feature shipped in a hurry, the helper three people copied from each other.
+[Ponytail](https://github.com/DietrichGebert/ponytail) stops your agent from writing too much code. **dryclean is for the code that's already there:** the repo that grew for a year, the feature shipped in a hurry, the helper three people copied from each other.
 
 He works like an optimizing compiler with a strict barber's conscience. He merges copies into one table-driven path, deletes what nothing calls, and removes the work your code repeats. Every cut is proven before it stays.
 
 ## Why you can let him use the big scissors
 
-An agent that "optimizes" by quietly changing what your API returns is not saving you time. You now have to re-test everything. CodeBarber's value is **trust without supervision**: you can hand him your whole repo because he never changes meaning.
+An agent that "optimizes" by quietly changing what your API returns is not saving you time. You now have to re-test everything. dryclean's value is **trust without supervision**: you can hand him your whole repo because he never changes meaning.
 
 - **Behavior identical, for every input:** return values, error codes, output order, files and rows written, external calls, and every pixel, focus ring and keyboard stop.
 - **Security never weaker.** When merged copies differ in a check, every caller keeps at least its old strictness. A real hole is reported with its location, the exploit and a suggested fix. Ask him to fix holes and each fix gets its own `Security:` commit with the exploit shown blocked, never hidden inside a refactor.
@@ -24,9 +24,9 @@ An agent that "optimizes" by quietly changing what your API returns is not savin
 
 Full method, every figure and the limits are in [benchmarks/2026-12-17-real-app.md](benchmarks/2026-12-17-real-app.md).
 
-**Run 1: a production Laravel API (~22k lines in `app/`), starting before a manual speed pass.** That pass was a plain agent asked to *"make this app at least 500% faster ... guarantee functionality stays 100% the same"*, and its result is what runs in production today. CodeBarber got the same starting commit and a similar request.
+**Run 1: a production Laravel API (~22k lines in `app/`), starting before a manual speed pass.** That pass was a plain agent asked to *"make this app at least 500% faster ... guarantee functionality stays 100% the same"*, and its result is what runs in production today. dryclean got the same starting commit and a similar request.
 
-| `GET /portfolio/stats` | Start | Plain agent | CodeBarber |
+| `GET /portfolio/stats` | Start | Plain agent | dryclean |
 |---|---|---|---|
 | cache hit | 452 ms | 430 ms | **71 ms** |
 | cold build | 1,260 ms | 1,235 ms | **207 ms** |
@@ -35,15 +35,15 @@ Full method, every figure and the limits are in [benchmarks/2026-12-17-real-app.
 | code lines in `app/` | 16,762 | 16,857 | **16,317** |
 | behavior changes (independent review; see method) | | **3** | **0** on this schema |
 
-The plain agent's only backend win came from no longer refreshing cached quotes. Your dashboard can now show prices up to 5 minutes old next to fresh ones, and 5 sign-in endpoints return new fields. CodeBarber kept every external call identical. His speed came from inside the process: plain rows where the schema already guarantees the cast, timestamps formatted without a locale engine (proven over 462 cases), and a debt schedule worked out once instead of once per chart point.
+The plain agent's only backend win came from no longer refreshing cached quotes. Your dashboard can now show prices up to 5 minutes old next to fresh ones, and 5 sign-in endpoints return new fields. dryclean kept every external call identical. His speed came from inside the process: plain rows where the schema already guarantees the cast, timestamps formatted without a locale engine (proven over 462 cases), and a debt schedule worked out once instead of once per chart point.
 
 **Run 2: the current production version, size only.** All 205 tests passed at each of 13 commits, and the independent review found nothing high or medium.
 
 | | Code lines |
 |---|---|
 | Plain agent | −452 |
-| CodeBarber, previous version | −94 |
-| **CodeBarber** | **−484** |
+| dryclean, previous version | −94 |
+| **dryclean** | **−484** |
 
 **Synthetic trap repos** (10 cases, graded by script):
 
@@ -53,7 +53,7 @@ The plain agent's only backend win came from no longer refreshing cached quotes.
 - A one-cent summation-order difference.
 - An uncommitted user change in the tree.
 
-CodeBarber passed 97–100% of the checks, the plain agent 92–94%. Every miss was a missing proof: no canary, no capture of the error paths.
+dryclean passed 97–100% of the checks, the plain agent 92–94%. Every miss was a missing proof: no canary, no capture of the error paths.
 
 What it costs: about 1.1–1.4× the tokens of a plain run, plus the time to prove things. It is one run per arm, so read it as a case study, not a statistic.
 
@@ -98,11 +98,11 @@ You get a branch of small commits you can keep, cherry-pick or drop, and a repor
 **Claude Code**
 
 ```
-/plugin marketplace add Pacific-Feng/code-barber
-/plugin install code-barber@code-barber
+/plugin marketplace add Pacific-Feng/dryclean
+/plugin install dryclean@dryclean
 ```
 
-Or copy `skills/code-barber` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). The eval suite lives in `evals/code-barber/` and is not part of the installed skill.
+Or copy `skills/dryclean` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). The eval suite lives in `evals/dryclean/` and is not part of the installed skill.
 
 **Any other agent** (Codex, Cursor, Windsurf, Copilot, ...): copy [`AGENTS.md`](AGENTS.md) into your project.
 
