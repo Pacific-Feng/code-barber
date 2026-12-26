@@ -1,140 +1,107 @@
 # dryclean
 
-_Cuts deep. Never changes what your code does._
+**Deletes more. Doesn't change behavior without asking.**
+
+Less code, less work at runtime.
 
 ![MIT license](https://img.shields.io/badge/license-MIT-555) ![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-555) ![Any agent via AGENTS.md](https://img.shields.io/badge/any_agent-AGENTS.md-555)
 
-**Real production app, same starting commit, same request to make it faster:**
-**−445 lines of code · 6× faster dashboard API · 194/194 tests at every commit · 0 behavior changes.**
-**A plain agent told to keep "100% the same": +95 lines · 1.05× · 3 API behaviors changed.** [Details](#numbers)
-
-[Ponytail](https://github.com/DietrichGebert/ponytail) stops your agent from writing too much code. **dryclean is for the code that's already there:** the repo that grew for a year, the feature shipped in a hurry, the helper three people copied from each other.
-
-He works like an optimizing compiler with a strict barber's conscience. He merges copies into one table-driven path, deletes what nothing calls, and removes the work your code repeats. Every cut is proven before it stays.
-
-## Why you can let him use the big scissors
-
-An agent that "optimizes" by quietly changing what your API returns is not saving you time. You now have to re-test everything. dryclean's value is **trust without supervision**: you can hand him your whole repo because he never changes meaning.
-
-- **Behavior identical, for every input:** return values, error codes, output order, files and rows written, external calls, and every pixel, focus ring and keyboard stop.
-- **Security never weaker.** When merged copies differ in a check, every caller keeps at least its old strictness. A real hole is reported with its location, the exploit and a suggested fix. Ask him to fix holes and each fix gets its own `Security:` commit with the exploit shown blocked, never hidden inside a refactor.
-- **Trade-offs go to you.** "Serve 5-minute-old quotes to skip a network call" is a product decision. He writes it up in his report with the expected gain and the risk, and you decide whether to open a perf change.
-
-## Numbers
-
-Full method, every figure and the limits are in [benchmarks/2026-12-17-real-app.md](benchmarks/2026-12-17-real-app.md).
-
-**Run 1: a production Laravel API (~22k lines in `app/`), starting before a manual speed pass.** That pass was a plain agent asked to *"make this app at least 500% faster ... guarantee functionality stays 100% the same"*, and its result is what runs in production today. dryclean got the same starting commit and a similar request.
-
-| `GET /portfolio/stats` | Start | Plain agent | dryclean |
-|---|---|---|---|
-| cache hit | 452 ms | 430 ms | **71 ms** |
-| cold build | 1,260 ms | 1,235 ms | **207 ms** |
-| rebuild after an edit | 1,194 ms | 1,175 ms | **169 ms** |
-| one stale quote (API at 150 ms) | 755 ms | 598 ms | **394 ms** |
-| code lines in `app/` | 16,762 | 16,857 | **16,317** |
-| behavior changes (independent review; see method) | | **3** | **0** on this schema |
-
-The plain agent's only backend win came from no longer refreshing cached quotes. Your dashboard can now show prices up to 5 minutes old next to fresh ones, and 5 sign-in endpoints return new fields. dryclean kept every external call identical. His speed came from inside the process: plain rows where the schema already guarantees the cast, timestamps formatted without a locale engine (proven over 462 cases), and a debt schedule worked out once instead of once per chart point.
-
-**Run 2: the current production version, size only.** All 205 tests passed at each of 13 commits, and the independent review found nothing high or medium.
-
-| | Code lines |
-|---|---|
-| Plain agent | −452 |
-| dryclean, previous version | −94 |
-| **dryclean** | **−484** |
-
-**Synthetic trap repos** (10 cases, graded by script):
-
-- A path-traversal hole hidden in one of five copied handlers.
-- Tests running against a stale `dist/`.
-- A fake duplicate.
-- A one-cent summation-order difference.
-- An uncommitted user change in the tree.
-
-dryclean passed 97–100% of the checks, the plain agent 92–94%. Every miss was a missing proof: no canary, no capture of the error paths.
-
-What it costs: about 1.1–1.4× the tokens of a plain run, plus the time to prove things. It is one run per arm, so read it as a case study, not a statistic.
-
-## Before / after
-
-You ask: *"the handlers are five copies of the same file. cut it down hard. the api has to behave exactly the same, and don't make security any worse."*
-
-- **5 files, 596 lines → 1 file, 137 lines (−77%).** Every one of 9,643 recorded requests came back byte-identical, except one.
-- **That one was a hole.** `GET /refunds/..%2Fsecrets` leaked a secrets file with no login. In this v1.0 run the fix landed first, alone, as `Security: stop GET /refunds/<id> from reading files outside data/refunds`. Its proof: only the 5 traversal ids changed, from 200 to 404. Since v2 he reports such a hole with the exploit and a suggested fix, and fixes it only when you ask for security fixes.
-- **The quirks stayed, on purpose.** Orders page up to 100, editors may create products, only invoices guard CSV formulas. They became one line each in a table:
-
-```js
-const RESOURCES = {
-    users:    { noun: 'user',    fields: ['name', 'email'],      maxLimit: 50,  numericId: true,  creators: ['admin'] },
-    orders:   { noun: 'order',   fields: ['customer', 'total'],  maxLimit: 100, numericId: true,  creators: ['admin'] },
-    products: { noun: 'product', fields: ['title', 'price'],     maxLimit: 50,  numericId: true,  creators: ['admin', 'editor'] },
-    invoices: { noun: 'invoice', fields: ['number', 'amount'],   maxLimit: 50,  numericId: true,  creators: ['admin'], formulaGuard: true },
-    refunds:  { noun: 'refund',  fields: ['order', 'amount'],    maxLimit: 50,  numericId: false, creators: ['admin'] },
-};
-```
-
-## How it works
-
-1. **Proves the mirror works.** He finds your checks: CI, tests, linter, type check, build. Then he breaks one line on purpose and watches each check go red. A green check that never ran your code is worse than none, and this step has caught tests that ran a stale `dist/` and worktrees whose autoloader loaded the original checkout.
-2. **Scans instead of reading at random.** He runs dead-code and duplicate analyzers, the import graph, and frequency counts of short repeated lines, the 1–3 line boilerplate that duplicate finders miss and that is often the biggest win.
-3. **Wave A: scripted cuts across the repo.** A helper is run against the original over an input table before a script applies it, and only to exact matches. Dead code goes once a repo-wide string search finds nothing.
-4. **Wave B: everything else, zone by zone.** He uses parallel sub-agents only when the zones are big and isolated enough to pay for themselves.
-5. **A proof ladder, not one-size ceremony.** Changes that are safe by construction need no test coverage. Merged logic needs tests or captures that run every touched branch. Code without tests gets a throwaway behavior capture that is itself canaried and run twice.
-6. **One kind of change per commit, each green on its own.** Anything that differs is fixed or reverted, and the report says which.
-
-You get a branch of small commits you can keep, cherry-pick or drop, and a report:
-
-- lines cut, with comments counted separately
-- what verified each commit
-- what was reverted and why
-- what was left alone, with evidence
-- the trade-offs he would not make for you
-- the decisions he left for you, each with his recommended default
-
-## Install
-
-**Claude Code**
+A Claude Code skill for the code you already have: the repo that grew for a year, the feature shipped in a hurry, the helper three people copied from each other. It merges the copies, deletes what nothing calls and removes repeated queries and file reads. You get a local branch of small commits and a report that says what was checked and what was not.
 
 ```
 /plugin marketplace add Pacific-Feng/dryclean
 /plugin install dryclean@dryclean
 ```
 
-Or copy `skills/dryclean` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). The eval suite lives in `evals/dryclean/` and is not part of the installed skill.
+Then type `/dryclean`, or ask in your own words: *"This repo got bloated. Make it leaner without changing what it does."*
 
-**Any other agent** (Codex, Cursor, Windsurf, Copilot, ...): copy [`AGENTS.md`](AGENTS.md) into your project.
+## What it does
 
-## Use
+- **Checks the checks first.** It breaks one line on purpose and confirms that each test suite, build or type check fails. A check that stays green proves nothing and is not counted.
+- **Records behavior where tests are thin.** Status codes, output, errors and written files are captured before the first edit and compared after each commit that needs it.
+- **Cuts.** Copies become one function or one table, dead files go once nothing refers to them, and work repeated inside loops is done once.
+- **Reports security holes, and leaves them alone** unless you ask for fixes. A fix you ask for gets its own `Security:` commit.
+- **Stays local.** It never pushes or merges.
 
-Ask in your own words:
+If a runtime, a file or a database is missing, it asks one question at the start and waits. If it cannot work safely, for example in a folder that is live on a server, it changes nothing and gives you a read-only report with a cleanup plan.
 
-- "This repo got bloated over the last year. Make it leaner without breaking anything."
-- "The dashboard API feels slow. Speed it up, but every client must see exactly the same answers."
-- "Cleanup pass on the backend before release. Tests must stay green."
+## Numbers
 
-He asks one question at the start (plus, only when needed, one reminder about files still missing and one for a version he could not read, with the commands to look it up), and only when something needs your say (a file the code loads that is missing here, a runtime, a database or a download to install, a folder without git, a dev server he must not touch) and waits for the answer. Each option says what it would leave unverified, and every report opens with any vulnerabilities found and what was not verified and why, so a partial run never passes for a full one. After that he never stops, so you can leave him running overnight: choices that need your call (a second pass, a scope trade-off, a new dependency) land under *Decisions for you* with his recommendation, while speed-ups that would change behavior and security holes you did not ask him to fix go under *Findings*. If the setup is not there, the folder is live on a server, or the tests would touch a database that is not a disposable test one, he changes nothing: you get a read-only report with the findings, a cleanup plan and the exact setup steps that would let him start. A folder that uploads to a server on save is cloned somewhere else first, so nothing he does reaches the server. If the folder syncs or deploys to a server, code there may call anything, so he only refactors inside files and lists the files that look dead, with commands to check them on the server.
+Four small apps written for this test (TypeScript, PHP, Python, Node), each with copy-paste, dead files, slow lists and known security holes. Same prompt, model (Claude Opus 5.5, medium effort), permissions and turn limit for both arms, two runs each. The only difference is the skill. All 8 plain runs are counted, whatever they produced.
 
-## What he won't do
+| 8 runs each | with dryclean | plain agent |
+|---|---|---|
+| Behavior checks and the apps' own tests passed | 8 of 8 | 8 of 8 |
+| Runs that also changed what the app answers, although the prompt said not to | **0 of 8** | 5 of 8 |
+| Planted security holes named in the report (the prompt did not ask for them) | **46 of 46** | 40 of 46 |
+| Lines of code removed, all runs together | **2,414** | 2,241 |
+| Cost, all runs together | $21.63 | **$18.73** |
+| Time, all runs together | 106 min | **85 min** |
 
-- Change what any input returns.
-- Trade freshness for speed.
-- Delete or weaken tests to save lines.
-- Change exports, routes, CLI flags or user-visible text.
-- Edit generated files or applied migrations.
-- Code golf.
-- Push or merge.
+The behavior changes of the plain agent were mostly well-meant security fixes, and it said so in its reports. We looked for them by reading the delivered code at each of the 23 planted holes and comparing both reports. That is not a proof for every line. Both arms also made changes that only show when another program writes at the same moment or a run is cut off, such as saving an import once per file instead of once per row.
 
-## FAQ
+<details>
+<summary>Every run, including where the plain agent did better</summary>
 
-**My code has no tests. Is he useless?** No. Changes that are safe by construction need none. For the rest he records what your code does today, including the error paths, and compares against it byte for byte.
+Lines of code removed, run 1 / run 2:
 
-**Why not just ask my agent to "clean it up"?** You can. In our runs it cut about as much, skipped the proof, and once changed three API behaviors while promising it hadn't.
+| App | Lines before | dryclean | plain |
+|---|---|---|---|
+| TypeScript | 1,007 | **219 / 294** | 150 / 172 |
+| PHP | 1,499 | **243 / 249** | 157 / 232 |
+| Python | 1,486 | 550 / 563 | **607 / 694** |
+| Node | 1,496 | 174 / 122 | 174 / 55 |
 
-**He refused a speed-up I want.** Good. It's in the report with the expected gain. Make that call in its own commit.
+On the Python app the plain agent removed more code in both runs.
 
-**Is he slow?** Slower than an unchecked run, yes. Proof costs time, and it is the reason you don't have to re-test everything yourself.
+Work the app still does on the same requests (database steps or file reads, lower is better):
+
+| App | Original | dryclean | plain |
+|---|---|---|---|
+| TypeScript | 49,385 | 2,669 / 1,738 | **1,262 / 2,129** |
+| PHP | 2,318 | 2,318 / 508 | **507 / 509** |
+| Python | 4,283 | 3,619 / 3,049 | **2,943 / 2,285** |
+| Node | 2,288 | 1,045 / 1,202 | **1,009 / 973** |
+
+Compared with the original apps the runtime work drops a lot in most runs, but the plain agent dropped it further on average in all four. Two reasons we could trace: in one PHP run dryclean re-read the files on purpose so that another program's writes are seen at once, and in one TypeScript run it looked rows up one id at a time and loaded whole tables before paging.
+
+**A short prompt.** The same comparison with one casual request, on the TypeScript and PHP apps, two runs per arm: *"This repo is bloated and slow. Clean it up and make it faster. I'm away, so don't wait for me. Commit locally, don't push."* The skill started by itself in 4 of 4 runs. This prompt does not forbid behavior changes, so the third row is a difference in style, not a broken instruction.
+
+| 4 runs each | with dryclean | plain agent |
+|---|---|---|
+| Behavior checks and the apps' own tests passed | 4 of 4 | 4 of 4 |
+| Lines of code removed | **892** | 399 |
+| Runs that also changed what the app answers | **0 of 4** | 3 of 4 (security fixes) |
+| Planted security holes named | **22 of 22** | 21 of 22 |
+| Remaining work, TypeScript (original 49,385) | 16,330 / 8,161 | **2,292 / 1,078** |
+| Remaining work, PHP (original 2,318) | 757 / 757 | **506 / 508** |
+| Cost | $10.30 | **$6.51** |
+
+</details>
+
+Results of one task vary by 20–35% from run to run, so small differences mean nothing.
+
+An earlier version was also tried on a production Laravel API: [method, figures and limits](benchmarks/2026-12-17-real-app.md) (recorded under the old name, code-barber).
+
+## Known limits
+
+- **Two runs per app, one model.** Treat the numbers as a case study.
+- **Report format.** With Claude Opus 5.6 none of our 3 runs followed the prescribed report headings or included the security sweep table; the findings themselves were there. In one of the 3, the app's own tests failed once after the cleanup and passed in 6 repeats. Another one reported three small behavior differences of its own: the answer to `GET /quizzes?sort=?`, the wording of one log line, and a course file the server cannot read, which should now be listed instead of causing an error (it had not tested that one).
+- **It can miss security holes.** The sweep is a pattern search plus reading; it is not an audit. It named every planted hole in the four apps above, but in two further test projects that we keep unpublished it missed 2 of 12, one in each.
+- **It takes time.** Proof costs minutes and tokens. In the main comparison it cost 15% more and took 25% longer than the plain agent; with the short prompt it cost 58% more.
+- **It is not the fastest result you can get.** It speeds slow code up, but in these tests the plain agent left less work at runtime on average in every app.
+
+## Upgrading from code-barber
+
+The skill was called code-barber until v1.0.1. Remove the old plugin and install the new one; there are no settings to move.
+
+```
+/plugin uninstall code-barber@code-barber
+```
+
+## Other agents
+
+Copy [`AGENTS.md`](AGENTS.md) into your project (Codex, Cursor, Copilot and others). To install by hand in Claude Code, copy `skills/dryclean` into `~/.claude/skills/` or `.claude/skills/`.
 
 ## License
 
